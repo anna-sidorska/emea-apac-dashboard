@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMEA & APAC Recruitment | Sovos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="msal-browser.min.js"></script>
+<style>
+:root{
+  /* Sovos brand */
+  --navy:#0A0E33;--navy2:#0053A4;--navy3:#0078D6;
+  --purple:#8700A0;--purple-pale:#FDF0FF;
+  --coral:#C35514;--amber:#FA8F2D;--amber-pale:#FFF7F0;
+  --green:#00861E;--green-pale:#E8FFE8;
+  --teal:#0053A4;
+  --red:#C35514;
+  /* neutrals */
+  --g50:#F4FCFF;--g100:#F1F5F9;--g200:#E0E0E0;
+  --g400:#94A3B8;--g600:#475569;--g800:#1E293B;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter','Open Sans',Arial,sans-serif;background:#EEF2F7;color:var(--g800);font-size:14px;min-height:100vh;}
+h1,h2,h3,.logo,.sc-l,.sec-title,.filter-label{font-family:'Outfit',Montserrat,Arial,sans-serif;}
+
+.hdr{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:0 32px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.25);
+  position:sticky;top:0;z-index:100;}
+.hdr-l{display:flex;align-items:center;gap:18px;}
+.logo{display:flex;align-items:center;gap:0;}
+.logo svg{height:26px;width:auto;}
+.dvr{width:1px;height:26px;background:rgba(255,255,255,.25);}
+.htitle{font-size:13px;color:rgba(255,255,255,.8);}
+.hdr-r{display:flex;align-items:center;gap:16px;}
+.lupdated{font-size:11px;color:rgba(255,255,255,.5);}
+.upill{display:none;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:20px;
+  padding:4px 12px 4px 6px;font-size:12px;color:rgba(255,255,255,.8);}
+.uav{width:22px;height:22px;background:var(--coral);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.btn-ref{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;
+  padding:5px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;display:none;}
+.btn-ref:hover{background:rgba(255,255,255,.2);}
+
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 62px);}
+.login-card{background:#fff;border-radius:16px;padding:48px 60px;text-align:center;
+  box-shadow:0 8px 40px rgba(0,0,0,.12);max-width:420px;width:100%;
+  border-top:4px solid var(--navy3);}
+.login-card h2{color:var(--navy);font-size:21px;margin-bottom:10px;}
+.login-card p{color:var(--g600);font-size:13px;line-height:1.6;margin-bottom:28px;}
+.btn-si{background:var(--navy3);color:#fff;border:none;padding:13px 28px;border-radius:10px;
+  font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;
+  gap:12px;width:100%;justify-content:center;transition:background .15s;font-family:'Outfit',Montserrat,Arial,sans-serif;}
+.btn-si:hover{background:var(--navy2);}
+
+.load-wrap{display:none;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - 62px);gap:14px;color:var(--g600);}
+.spin{width:40px;height:40px;border:3px solid var(--g200);border-top-color:var(--navy);
+  border-radius:50%;animation:spin .75s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.main{display:none;padding:24px 28px;max-width:1600px;margin:0 auto;}
+.sum-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;}
+.sc{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-top:3px solid var(--navy3);cursor:pointer;transition:box-shadow .15s;}
+.sc:hover{box-shadow:0 3px 12px rgba(0,120,214,.15);}
+.sc.warn{border-top-color:var(--amber);}.sc.dang{border-top-color:var(--coral);}
+.sc.off{border-top-color:var(--purple);}.sc.good{border-top-color:var(--green);}
+.sc.active-card{outline:2px solid var(--navy3);outline-offset:1px;}
+.sc-n{font-size:34px;font-weight:800;line-height:1;color:var(--navy3);font-family:'Outfit',Montserrat,Arial,sans-serif;}
+.sc.warn .sc-n{color:var(--amber);}.sc.dang .sc-n{color:var(--coral);}
+.sc.off .sc-n{color:var(--purple);}.sc.good .sc-n{color:var(--green);}
+.sc-l{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-top:5px;}
+.sc-s{font-size:11px;color:var(--g400);margin-top:3px;}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px;}
+.tab{padding:9px 26px;border-radius:8px;border:2px solid var(--g200);background:#fff;
+  font-size:14px;font-weight:600;color:var(--g600);cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:8px;font-family:'Outfit',Montserrat,Arial,sans-serif;}
+.tab:hover:not(.on){border-color:var(--navy3);color:var(--navy3);}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.tcnt{background:rgba(255,255,255,.2);border-radius:10px;padding:1px 7px;font-size:11px;}
+.tab:not(.on) .tcnt{background:var(--g100);color:var(--g600);}
+
+.sec{background:#fff;border-radius:12px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 12px;border-bottom:2px solid var(--navy3);}
+.sec-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--navy);font-family:'Outfit',Montserrat,Arial,sans-serif;}
+.sec-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.si-b{background:#E8F9FF;}.si-r{background:#FFF7F0;}.si-t{background:#E8F9FF;}.si-g{background:var(--green-pale);}
+.bdg{display:inline-flex;align-items:center;min-width:24px;padding:2px 8px;border-radius:12px;
+  font-size:12px;font-weight:700;background:var(--g100);color:var(--g600);}
+.bdg.r{background:#FFD7A5;color:var(--coral);}.bdg.t{background:#E8F9FF;color:var(--navy2);}.bdg.g{background:var(--green-pale);color:var(--green);}
+.sec-note{font-size:11px;color:var(--g400);}
+
+.twrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;border:none;}
+thead th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;color:#fff;background:var(--navy3);border-bottom:1.5px solid #fff;white-space:nowrap;
+  font-family:'Outfit',Montserrat,Arial,sans-serif;}
+tbody td{padding:11px 16px;border-bottom:0.75px solid var(--g200);vertical-align:middle;border-left:none;border-right:none;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--g50);}
+.req{font-family:Consolas,monospace;font-size:11px;color:var(--navy2);background:#E8F9FF;
+  padding:2px 6px;border-radius:4px;white-space:nowrap;font-weight:600;}
+.rtitle{font-weight:600;color:var(--navy);font-family:'Outfit',Montserrat,Arial,sans-serif;}
+.sp{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.sp-src{background:#FDF0FF;color:var(--purple);}.sp-ass{background:#FFF7F0;color:var(--coral);}
+.sp-int{background:#E8F9FF;color:var(--navy2);}.sp-off{background:var(--green-pale);color:var(--green);}
+.sp-oth{background:var(--g100);color:var(--g600);}
+.ac{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;}
+.ac-g{background:var(--green-pale);color:var(--green);}.ac-a{background:#FFF7F0;color:var(--amber);}
+.ac-o{background:#FFD7A5;color:var(--coral);}.ac-r{background:#FFD7A5;color:var(--coral);}
+.ttf{color:var(--g600);font-size:12px;white-space:nowrap;}
+.dc{white-space:nowrap;}.dfut{color:var(--green);font-weight:600;}
+.dtag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;background:#DCFCE7;
+  color:#15803D;padding:1px 5px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px;}
+.erow td{text-align:center;padding:32px;color:var(--g400);font-size:13px;}
+.err-bar{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:8px;
+  padding:12px 16px;margin-bottom:16px;font-size:13px;display:none;}
+.dsrc{font-size:11px;color:var(--g400);margin-bottom:16px;}
+@media(max-width:1100px){.sum-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:700px){.main{padding:14px;}.sum-grid{grid-template-columns:repeat(2,1fr);}.htitle{display:none;}}
+
+/* ── Per-section filter bar ──────────────────────────────────────────────────── */
+.sec-flt-bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 22px;background:#F8FAFC;
+  border-bottom:1px solid var(--g200);align-items:center;}
+.sf-sel{padding:5px 26px 5px 9px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;
+  color:var(--g600);background:#fff;cursor:pointer;font-family:'Inter',Arial,sans-serif;
+  min-width:120px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;transition:border-color .12s;}
+.sf-sel:focus{outline:none;border-color:var(--navy3);}
+.sf-sel.active{border-color:var(--navy3);background-color:#EFF6FF;color:var(--navy);}
+.sf-clr{font-size:11px;color:var(--coral);cursor:pointer;padding:4px 9px;border-radius:6px;
+  border:1px solid #FECACA;background:#FEF2F2;font-weight:600;white-space:nowrap;margin-left:4px;}
+.sf-clr:hover{background:#FEE2E2;}
+.sec-note2{font-size:11px;color:var(--g400);margin-left:auto;}
+
+/* ── Country breakdown bar ───────────────────────────────────────────────────── */
+.country-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.cb-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-right:4px;white-space:nowrap;}
+.cb-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;
+  background:#fff;border:1.5px solid var(--g200);font-size:12px;color:var(--g600);
+  box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.cb-pill strong{color:var(--navy);font-weight:700;}
+.cb-pill.has-risk{border-color:#FECACA;background:#FEF2F2;}.cb-pill.has-risk strong{color:var(--coral);}
+
+/* ── Table sub-section headers ──────────────────────────────────────────────── */
+.sub-hdr td{background:#F8FAFC;font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--g400);padding:7px 16px;border-bottom:1px solid var(--g200);}
+
+/* ── Multi-select department dropdown ───────────────────────────────────────── */
+.ms-wrap{position:relative;display:inline-block;}
+.ms-btn{padding:5px 26px 5px 9px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;
+  color:var(--g600);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 8px center;
+  cursor:pointer;font-family:'Inter',Arial,sans-serif;min-width:140px;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;transition:border-color .12s;}
+.ms-btn.active{border-color:var(--navy3);background-color:#EFF6FF;color:var(--navy);}
+.ms-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:300;background:#fff;
+  border:1.5px solid var(--g200);border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.13);
+  padding:6px 0;min-width:240px;max-height:260px;overflow-y:auto;}
+.ms-item{display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:12px;color:var(--g600);}
+.ms-item:hover{background:var(--g100);}
+.ms-item input[type=checkbox]{accent-color:var(--navy3);cursor:pointer;width:14px;height:14px;}
+.ms-item.checked{color:var(--navy);font-weight:500;}
+
+/* ── Date inputs (used in New Starters section header) ──────────────────────── */
+.date-inp{padding:5px 9px;border:1.5px solid var(--g200);border-radius:6px;font-size:12px;
+  color:var(--g800);font-family:'Inter',Arial,sans-serif;cursor:pointer;}
+.date-inp:focus{outline:none;border-color:var(--navy3);}
+.date-reset-btn{font-size:11px;color:var(--navy2);cursor:pointer;padding:4px 9px;
+  border-radius:6px;border:1px solid var(--navy3);background:#EFF6FF;font-weight:600;white-space:nowrap;}
+.date-reset-btn:hover{background:#DBEAFE;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">
+      <svg viewBox="0 0 110 32" xmlns="http://www.w3.org/2000/svg" aria-label="Sovos">
+        <text x="0" y="24" font-family="Outfit,Montserrat,Arial,sans-serif" font-weight="700" font-size="26" fill="#ffffff" letter-spacing="-0.5">Sovos</text>
+      </svg>
+    </div>
+    <div class="dvr"></div>
+    <div class="htitle">EMEA &amp; APAC Recruitment Dashboard</div>
+  </div>
+  <div class="hdr-r">
+    <span class="lupdated" id="lupdated"></span>
+    <div class="upill" id="upill">
+      <div class="uav" id="uav">?</div>
+      <span id="uname"></span>
+    </div>
+    <button class="btn-ref" id="btnRef" onclick="refresh()">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <!-- Sovos wordmark -->
+    <div style="margin-bottom:8px">
+      <svg viewBox="0 0 130 38" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto" aria-label="Sovos">
+        <text x="0" y="30" font-family="Outfit,Montserrat,Arial,sans-serif" font-weight="700" font-size="32" fill="#0A0E33" letter-spacing="-0.5">Sovos</text>
+      </svg>
+    </div>
+    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#0078D6;margin-bottom:28px">Talent Acquisition</div>
+    <h2 style="font-size:20px;color:#0A0E33;margin-bottom:10px;font-family:'Outfit',Montserrat,Arial,sans-serif">EMEA &amp; APAC Recruitment</h2>
+    <p>Sign in with your Sovos account to view live recruitment data from SharePoint.</p>
+    <button class="btn-si" onclick="signIn()">
+      <svg width="20" height="20" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+      <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+      <rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+      Sign in with Microsoft
+    </button>
+    <div style="margin-top:20px;font-size:11px;color:#94A3B8">Powered by Microsoft Graph · SharePoint data</div>
+  </div>
+</div>
+
+<div class="load-wrap" id="loadWrap">
+  <div class="spin"></div>
+  <div id="loadMsg">Connecting...</div>
+</div>
+
+<div class="main" id="mainWrap">
+  <div class="err-bar" id="errBar"></div>
+  <div id="dbgPanel" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:12px;max-height:320px;overflow:auto;color:#1e293b;"></div>
+  <div class="dsrc" id="dsrc"></div>
+  <div class="sum-grid" id="sumGrid"></div>
+  <div class="tabs">
+    <button class="tab on" id="tabEMEA" onclick="sw('EMEA')">🌍 EMEA <span class="tcnt" id="cEMEA">0</span></button>
+    <button class="tab"    id="tabAPAC" onclick="sw('APAC')">🌏 APAC <span class="tcnt" id="cAPAC">0</span></button>
+  </div>
+
+  <div class="country-bar" id="countryBar"></div>
+
+  <div class="sec" id="secOpen">
+    <div class="sec-hdr">
+      <div class="sec-title"><div class="sec-icon si-b">📋</div>Open Roles<span class="bdg" id="bOpen">0</span></div>
+    </div>
+    <div class="sec-flt-bar" id="flt-open"></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Req #</th><th>Job Title</th><th>Department</th><th>Hiring Manager</th>
+        <th>Recruiter</th><th>Location</th><th>Stage</th><th>Days Open</th><th>Est. to Fill</th></tr></thead>
+      <tbody id="tOpen"></tbody>
+    </table></div>
+  </div>
+
+  <div class="sec" id="secAging">
+    <div class="sec-hdr">
+      <div class="sec-title"><div class="sec-icon" style="background:#FFF7F0">⏱</div>Aging Roles — 60–90 Days<span class="bdg" style="background:#FFF7F0;color:var(--amber)" id="bAging">0</span></div>
+    </div>
+    <div class="sec-flt-bar" id="flt-aging"></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Req #</th><th>Job Title</th><th>Department</th><th>Hiring Manager</th>
+        <th>Recruiter</th><th>Location</th><th>Stage</th><th>Days Open</th><th>Est. to Fill</th></tr></thead>
+      <tbody id="tAging"></tbody>
+    </table></div>
+  </div>
+
+  <div class="sec" id="secRisk">
+    <div class="sec-hdr">
+      <div class="sec-title"><div class="sec-icon si-r">🔴</div>At-Risk — 91+ Days<span class="bdg r" id="bRisk">0</span></div>
+    </div>
+    <div class="sec-flt-bar" id="flt-risk"></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Req #</th><th>Job Title</th><th>Department</th><th>Hiring Manager</th>
+        <th>Recruiter</th><th>Location</th><th>Stage</th><th>Days Open</th><th>Est. to Fill</th></tr></thead>
+      <tbody id="tRisk"></tbody>
+    </table></div>
+  </div>
+
+  <div class="sec" id="secOffer">
+    <div class="sec-hdr">
+      <div class="sec-title"><div class="sec-icon si-t">🤝</div>In Offer<span class="bdg t" id="bOffer">0</span></div>
+      <span class="sec-note" id="declinedNote" style="color:var(--coral)"></span>
+    </div>
+    <div class="sec-flt-bar" id="flt-offer"></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Req #</th><th>Job Title</th><th>Department</th><th>Hiring Manager</th>
+        <th>Recruiter</th><th>Location</th><th>Offer Date</th><th>Days Open</th></tr></thead>
+      <tbody id="tOffer"></tbody>
+    </table></div>
+  </div>
+
+  <div class="sec" id="secStart">
+    <div class="sec-hdr">
+      <div class="sec-title"><div class="sec-icon si-g">🎉</div>New Starters<span class="bdg g" id="bStart">0</span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);">📅 Period</label>
+        <input type="date" class="date-inp" id="drFrom" value="2026-07-01" onchange="setDR('from',this.value)">
+        <span style="color:var(--g400);font-size:12px;">to</span>
+        <input type="date" class="date-inp" id="drTo" value="2027-06-30" onchange="setDR('to',this.value)">
+        <button class="date-reset-btn" onclick="resetDR()">Reset FY27</button>
+      </div>
+    </div>
+    <div class="sec-flt-bar" id="flt-start"></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Req #</th><th>Job Title</th><th>Department</th><th>Hiring Manager</th>
+        <th>Recruiter</th><th>Location</th><th>Start Date</th></tr></thead>
+      <tbody id="tStart"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const CLIENT_ID = '5c21b236-7704-4d7b-ad42-4bd2f92f9966';
+const TENANT_ID = 'afc1e6f9-afe0-467b-bee8-0d13411821be';
+const REDIRECT  = 'http://localhost:8000';
+const SP_HOST   = 'taxwarellc.sharepoint.com';
+const SP_PATH   = '/sites/GlobalTalentAcquisition';
+const OPEN_LIST   = 'Current Open Roles';
+const CLOSED_LIST = 'Closed Reqs  Archive'; // double space from SharePoint URL
+
+// Job Code Region values that belong to each region
+const EMEA_JCR = ['EUR','TRY']; // TRY = Turkey
+const APAC_JCR = ['APAC'];
+
+// Location keyword fallbacks (used only when JCR is absent/unrecognised)
+const EMEA_LOC=['uk','united kingdom','england','spain','barcelona','madrid','portugal',
+  'lisbon','france','paris','netherlands','amsterdam','sweden','stockholm','italy',
+  'milan','rome','ireland','dublin','turkey','istanbul','ankara','germany','berlin',
+  'frankfurt','munich','romania','bucharest','ukraine','kyiv','kiev'];
+const APAC_LOC=['india','navi mumbai','mumbai','pune','bangalore','bengaluru','hyderabad',
+  'chennai','delhi','gurgaon','noida','malaysia','kuala lumpur','singapore'];
+
+function detectRegion(loc,jcr){
+  const j=(jcr||'').trim().toUpperCase();
+  if(EMEA_JCR.includes(j)) return 'EMEA';
+  if(APAC_JCR.includes(j)) return 'APAC';
+  const s=(loc||'').toLowerCase();
+  if(EMEA_LOC.some(k=>s.includes(k))) return 'EMEA';
+  if(APAC_LOC.some(k=>s.includes(k))) return 'APAC';
+  return null;
+}
+
+// ── MSAL ──────────────────────────────────────────────────────────────────────
+const msalInst = new msal.PublicClientApplication({
+  auth:{clientId:CLIENT_ID,authority:'https://login.microsoftonline.com/'+TENANT_ID,redirectUri:REDIRECT},
+  cache:{cacheLocation:'sessionStorage'}
+});
+const SCOPES=['https://graph.microsoft.com/Sites.Read.All'];
+
+async function getToken(){
+  const acc=msalInst.getAllAccounts();
+  if(!acc.length) throw new Error('Not signed in');
+  try{return (await msalInst.acquireTokenSilent({scopes:SCOPES,account:acc[0]})).accessToken;}
+  catch{
+    // Silent failed — redirect to get a fresh token; page will reload and re-init
+    await msalInst.acquireTokenRedirect({scopes:SCOPES,account:acc[0],redirectStartPage:window.location.href});
+    return null;
+  }
+}
+
+async function signIn(){
+  try{
+    // Clear any stale MSAL interaction state from previous attempts
+    Object.keys(sessionStorage).filter(k=>k.includes('interaction')||k.includes('.request')).forEach(k=>sessionStorage.removeItem(k));
+    // Tell index.html redirect handler which dashboard to return to (localStorage survives the redirect)
+    localStorage.setItem('sovos_login_return', '/EMEA_APAC_Recruitment_Dashboard.html');
+    await msalInst.loginRedirect({scopes:SCOPES});
+    // Page redirects to Microsoft login; on return index.html picks it up and routes back here
+  }catch(e){alert('Sign-in failed: '+(e.message||e));}
+}
+
+function setUser(){
+  const a=msalInst.getAllAccounts();if(!a.length)return;
+  const nm=a[0].name||a[0].username||'';
+  document.getElementById('uav').textContent=nm.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+  document.getElementById('uname').textContent=nm.split(' ')[0];
+  document.getElementById('upill').style.display='flex';
+}
+
+// ── Graph ─────────────────────────────────────────────────────────────────────
+async function gGet(tok,path){
+  const r=await fetch('https://graph.microsoft.com/v1.0'+path,{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok){const t=await r.text();throw new Error('Graph '+r.status+': '+t.substring(0,300));}
+  return r.json();
+}
+
+async function getAllItems(tok,siteId,listId){
+  let items=[],url=`/sites/${siteId}/lists/${listId}/items?expand=fields($select=*)&$top=500`;
+  while(url){
+    const d=await gGet(tok,url);
+    items=items.concat(d.value||[]);
+    url=d['@odata.nextLink']?d['@odata.nextLink'].replace('https://graph.microsoft.com/v1.0',''):null;
+  }
+  return items;
+}
+
+// Fetch column schema: returns map of { displayName → internalName }
+async function getColumnMap(tok,siteId,listId){
+  const data=await gGet(tok,`/sites/${siteId}/lists/${listId}/columns?$select=name,displayName&$top=200`);
+  const map={};
+  for(const col of data.value||[]) map[col.displayName]=col.name;
+  return map;
+}
+
+// ── Hiring Manager ID resolver ────────────────────────────────────────────────
+// HiringManager is stored as a numeric SP lookup ID — resolve via User Information List
+async function resolveHMIds(tok, siteId, rawItems){
+  // Collect unique non-empty IDs from all items
+  const ids=[...new Set(
+    rawItems.map(item=>(item.fields||{})['HiringManagerLookupId']).filter(Boolean)
+  )];
+  if(!ids.length) return {};
+
+  console.log('[EMEA] Resolving',ids.length,'HM IDs:',ids);
+  const map={};
+
+  // Query SP User Information List (hidden list — stores all site users by SP numeric ID)
+  const results=await Promise.allSettled(
+    ids.map(id=>
+      gGet(tok,`/sites/${siteId}/lists/User%20Information%20List/items/${id}?expand=fields($select=Title,EMail,Name)`)
+    )
+  );
+
+  results.forEach((res,i)=>{
+    if(res.status==='fulfilled'){
+      const f=res.value?.fields||{};
+      // Title = display name, EMail = email, Name = login name
+      const name=f['Title']||f['EMail']||'';
+      if(name) map[String(ids[i])]=name;
+    }
+  });
+
+  console.log('[EMEA] HM map resolved:',map);
+  return map;
+}
+
+// ── Field reader ──────────────────────────────────────────────────────────────
+// Extracts display value from any SharePoint field type (person/lookup/text/date)
+function readVal(v){
+  if(v===undefined||v===null||v==='') return '';
+  if(typeof v==='object'){
+    if(Array.isArray(v)) return v.length?v.map(x=>x.displayName||x.LookupValue||x.title||String(x)).join(', '):'';
+    return v.displayName||v.DisplayName||v.LookupValue||v.title||v.Title||v.Email||'';
+  }
+  return String(v);
+}
+
+// Read a field by display name using the column map
+function getField(fields,colMap,displayName){
+  const iname=colMap[displayName];
+  if(!iname) return '';
+  return readVal(fields[iname]);
+}
+
+// ── Parse items ───────────────────────────────────────────────────────────────
+// colMap: displayName→internalName from getColumnMap()
+// isClosed: true for items from the Closed Reqs list (no Status field — all are filled)
+// hmMap: { spUserId → displayName } resolved via resolveHMIds()
+function parseItem(item,colMap,isClosed,hmMap={}){
+  const f=item.fields||{};
+  const get=dn=>getField(f,colMap,dn);
+
+  if(!parseItem._logged){
+    parseItem._logged=true;
+    console.log('[EMEA] Column map:',colMap);
+    console.log('[EMEA] Raw field keys:',Object.keys(f));
+    console.log('[EMEA] Sample item:',JSON.stringify(f).substring(0,800));
+    console.log('[EMEA] HiringManager field value:',f['HiringManager']);
+    console.log('[EMEA] HiringManagerLookupId:',f['HiringManagerLookupId']);
+    console.log('[EMEA] Recruiter_x0020_Name:',f['Recruiter_x0020_Name']);
+    console.log('[EMEA] Location2:',f['Location2']);
+  }
+
+  // Title is SharePoint's primary column — always 'Title' in Graph API regardless of display name
+  // In this list, the Title column has been renamed to "Req ID" in the UI, but Graph still returns 'Title'
+  const reqId = String(f['Title']||'');
+  const aging  = parseInt(get('Aging'))||0;
+  // Closed list has no Status column — treat all as "filled"
+  const status = isClosed ? 'filled' : (get('Status')||'');
+
+  return{
+    reqId,
+    title:    get('Job Title'),
+    dept:     get('Department'),
+    hm:       hmMap[String(f['HiringManagerLookupId']||'')]||get('Hiring Manager')||'',
+    rec:      get('Recruiter Name')||get('Recruiter'),
+    loc:      get('Location2')||get('Location'),
+    status,
+    stage:    get('Hiring Stage'),
+    aging,
+    openDate:  get('Open Date'),
+    offerDate: get('Offered Date'),
+    startDate: get('Start Date'),
+    fn:        get('Function'),
+    jcr:       get('Job Code Region'),
+    isClosed
+  };
+}
+
+// ── Data state ────────────────────────────────────────────────────────────────
+let ALL_ROLES=[], TTF={}, curRegion='EMEA';
+
+function blankSecFlt(){
+  return{
+    open: {country:'',dept:[],rec:'',stage:''},
+    aging:{country:'',dept:[],rec:'',stage:''},
+    risk: {country:'',dept:[],rec:''},
+    offer:{country:'',dept:[],rec:''},
+    start:{country:'',dept:[],rec:''}
+  };
+}
+let secFlt=blankSecFlt();
+
+// ── Date range ────────────────────────────────────────────────────────────────
+let dateRange={from:'2026-07-01',to:'2027-06-30'};
+function setDR(k,v){dateRange[k]=v;renderRegion(curRegion);}
+function resetDR(){
+  dateRange={from:'2026-07-01',to:'2027-06-30'};
+  document.getElementById('drFrom').value='2026-07-01';
+  document.getElementById('drTo').value='2027-06-30';
+  renderRegion(curRegion);
+}
+
+function buildTTF(){
+  TTF={};const byFn={};
+  ALL_ROLES.forEach(r=>{
+    if(!r.isClosed||!r.openDate||!r.startDate) return;
+    const d=Math.round((new Date(r.startDate)-new Date(r.openDate))/86400000);
+    if(d<1||d>400) return;
+    const fn=(r.fn||r.dept||'other').toLowerCase();
+    if(!byFn[fn]) byFn[fn]=[];
+    byFn[fn].push(d);
+  });
+  for(const[fn,vals] of Object.entries(byFn))
+    TTF[fn]=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  const all=Object.values(byFn).flat();
+  TTF._all=all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):60;
+}
+
+function getTTF(r){
+  const fn=(r.fn||r.dept||'').toLowerCase();
+  for(const[k,v] of Object.entries(TTF))
+    if(k!=='_all'&&fn&&fn.includes(k)) return v+'d avg';
+  return (TTF._all||60)+'d avg';
+}
+
+// New Starters: from closed list, start date within selected FY date range
+function isStarter(r){
+  if(!r.isClosed||!r.startDate) return false;
+  const d=new Date(r.startDate);
+  const from=dateRange.from?new Date(dateRange.from):null;
+  const to  =dateRange.to  ?new Date(dateRange.to)  :null;
+  if(from&&d<from) return false;
+  if(to  &&d>to)   return false;
+  return true;
+}
+
+// ── Load ──────────────────────────────────────────────────────────────────────
+async function load(){
+  try{
+    parseItem._logged=false;
+    showLoad('Authenticating...');
+    const tok=await getToken();
+    if(!tok) return; // redirect in progress
+
+    showLoad('Getting site info...');
+    const site=await gGet(tok,'/sites/'+SP_HOST+':'+SP_PATH);
+    const siteId=site.id;
+
+    showLoad('Locating lists...');
+    const listsData=await gGet(tok,'/sites/'+siteId+'/lists?$select=id,displayName');
+    const lists=listsData.value||[];
+    console.log('[EMEA] Available lists:',lists.map(l=>l.displayName));
+
+    const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+    const openList=lists.find(l=>norm(l.displayName)===norm(OPEN_LIST));
+    if(!openList) throw new Error(`List "${OPEN_LIST}" not found. Available: `+lists.map(l=>l.displayName).join(', '));
+
+    const closedList=lists.find(l=>norm(l.displayName)===norm(CLOSED_LIST)
+      ||(norm(l.displayName).includes('closed')&&norm(l.displayName).includes('archive')));
+    if(!closedList) console.warn('[EMEA] Closed list not found — New Starters will be empty');
+
+    // ── Get exact field names from column schema ──
+    showLoad('Reading column schema...');
+    const openColMap  = await getColumnMap(tok,siteId,openList.id);
+    const closedColMap= closedList?await getColumnMap(tok,siteId,closedList.id):{};
+    console.log('[EMEA] Open columns:',openColMap);
+    console.log('[EMEA] Closed columns:',closedColMap);
+
+    showLoad('Loading open roles...');
+    const openItems=await getAllItems(tok,siteId,openList.id);
+
+    let closedItems=[];
+    if(closedList){
+      showLoad('Loading closed reqs...');
+      closedItems=await getAllItems(tok,siteId,closedList.id);
+    }
+
+    // Resolve HiringManager numeric IDs → display names via SP User Information List
+    showLoad('Resolving hiring managers...');
+    const hmMap=await resolveHMIds(tok,siteId,[...openItems,...closedItems]);
+
+    ALL_ROLES=[
+      ...openItems.map(item=>parseItem(item,openColMap,false,hmMap)),
+      ...closedItems.map(item=>parseItem(item,closedColMap,true,hmMap))
+    ];
+    buildTTF();
+
+    const src=closedList?'Current Open Roles + Closed Reqs Archive':'Current Open Roles only';
+    document.getElementById('dsrc').textContent=`Live from SharePoint · ${src} · ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · ${ALL_ROLES.length} roles loaded`;
+    document.getElementById('lupdated').textContent='Live · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('btnRef').style.display='block';
+    document.getElementById('dbgPanel').style.display='none';
+    hideErr();renderAll();
+    document.getElementById('loadWrap').style.display='none';
+    document.getElementById('mainWrap').style.display='block';
+
+  }catch(e){
+    document.getElementById('loadWrap').style.display='none';
+    document.getElementById('mainWrap').style.display='block';
+    showErr(e.message);console.error(e);
+  }
+}
+
+async function refresh(){document.getElementById('lupdated').textContent='Refreshing...';await load();}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderAll(){
+  const isOpen=r=>!r.isClosed&&(r.status||'').toLowerCase()==='open';
+  const inRegion=reg=>r=>detectRegion(r.loc,r.jcr)===reg;
+  document.getElementById('cEMEA').textContent=ALL_ROLES.filter(r=>inRegion('EMEA')(r)&&isOpen(r)).length;
+  document.getElementById('cAPAC').textContent=ALL_ROLES.filter(r=>inRegion('APAC')(r)&&isOpen(r)).length;
+  renderRegion(curRegion);
+}
+
+function sw(r){
+  curRegion=r;
+  secFlt=blankSecFlt();
+  document.getElementById('tabEMEA').classList.toggle('on',r==='EMEA');
+  document.getElementById('tabAPAC').classList.toggle('on',r==='APAC');
+  renderRegion(r);
+}
+
+// ── Per-section filters ───────────────────────────────────────────────────────
+function uniq(arr){return[...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));}
+
+function buildSectionFilter(containerId, secKey, rows, fields){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  if(!rows.length){el.innerHTML='';return;}
+  const flt=secFlt[secKey];
+  const deptSel=Array.isArray(flt.dept)?flt.dept:[];
+  const hasFilter=Object.entries(flt).some(([k,v])=>Array.isArray(v)?v.length>0:!!v);
+
+  const sels=fields.map(({key,label})=>{
+    const vals=uniq(rows.map(r=>r[key]));
+    if(!vals.length) return '';
+    // Department: custom multi-select checkbox dropdown
+    if(key==='dept'){
+      const btnLabel=deptSel.length===0?'All Departments':deptSel.length===1?deptSel[0]:`${deptSel.length} departments`;
+      const cls=deptSel.length?'active':'';
+      const msId=`ms-${secKey}-dept`;
+      const panelId=`msp-${secKey}-dept`;
+      const items=vals.map(v=>{
+        const checked=deptSel.includes(v);
+        const esc=v.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+        return`<div class="ms-item${checked?' checked':''}" onclick="toggleDept('${secKey}','${esc}',this)">
+          <input type="checkbox" ${checked?'checked':''} onclick="event.stopPropagation();toggleDept('${secKey}','${esc}',this.closest('.ms-item'))">
+          ${v}</div>`;
+      }).join('');
+      return`<div class="ms-wrap" id="${msId}">
+        <button class="ms-btn ${cls}" onclick="openMs(event,'${panelId}')">${btnLabel}</button>
+        <div class="ms-panel" id="${panelId}" style="display:none">${items}</div>
+      </div>`;
+    }
+    // Other fields: regular single-select
+    const opts=vals.map(v=>`<option value="${v.replace(/"/g,'&quot;')}"${flt[key]===v?' selected':''}>${v}</option>`).join('');
+    const cls=flt[key]?'active':'';
+    return`<select class="sf-sel ${cls}" onchange="setSF('${secKey}','${key}',this.value)"><option value="">${label}</option>${opts}</select>`;
+  }).join('');
+
+  const clr=hasFilter?`<span class="sf-clr" onclick="clearSF('${secKey}')">✕ Clear</span>`:'';
+  el.innerHTML=sels+clr;
+}
+
+// Open multi-select panel (close others first)
+function openMs(e, panelId){
+  e.stopPropagation();
+  document.querySelectorAll('.ms-panel').forEach(p=>{if(p.id!==panelId) p.style.display='none';});
+  const p=document.getElementById(panelId);
+  if(p) p.style.display=p.style.display==='none'?'block':'none';
+}
+
+// Toggle a department in multi-select
+function toggleDept(secKey, val, itemEl){
+  const flt=secFlt[secKey];
+  if(!Array.isArray(flt.dept)) flt.dept=[];
+  const idx=flt.dept.indexOf(val);
+  if(idx===-1) flt.dept.push(val); else flt.dept.splice(idx,1);
+  renderRegion(curRegion);
+}
+
+function setSF(secKey,field,val){secFlt[secKey][field]=val;renderRegion(curRegion);}
+function clearSF(secKey){
+  const k=secFlt[secKey];
+  Object.keys(k).forEach(f=>k[f]=Array.isArray(k[f])?[]:'' );
+  renderRegion(curRegion);
+}
+
+function applySecFlt(rows,secKey){
+  const flt=secFlt[secKey];
+  const depts=Array.isArray(flt.dept)?flt.dept:[];
+  return rows.filter(r=>
+    (!flt.country      ||r.loc===flt.country)&&
+    (!depts.length     ||depts.includes(r.dept))&&
+    (!flt.rec          ||r.rec===flt.rec)&&
+    (!(flt.stage||'')  ||r.stage===flt.stage)
+  );
+}
+
+// Close all multi-select panels when clicking outside
+document.addEventListener('click',()=>{
+  document.querySelectorAll('.ms-panel').forEach(p=>p.style.display='none');
+});
+
+function scrollToSec(id){
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderRegion(reg){
+  const regRoles=ALL_ROLES.filter(r=>detectRegion(r.loc,r.jcr)===reg);
+  const isOpen   =r=>!r.isClosed&&(r.status||'').toLowerCase()==='open';
+  const isOffered=r=>!r.isClosed&&(r.status||'').toLowerCase()==='offered';
+  // Declined: status contains 'declined'/'withdrawn', filtered by offerDate within the FY date range
+  const drFrom=dateRange.from?new Date(dateRange.from):null;
+  const drTo  =dateRange.to  ?new Date(dateRange.to)  :null;
+  const inDR=d=>{if(!d) return true; const dt=new Date(d); return (!drFrom||dt>=drFrom)&&(!drTo||dt<=drTo);};
+  const isDeclined=r=>{
+    const s=(r.status||'').toLowerCase();
+    return (s.includes('declined')||s.includes('withdrawn'))&&inDR(r.offerDate||r.openDate);
+  };
+
+  // Base pools — live for open/aging/risk/offer; date-ranged for starters & declined
+  const openBase  =regRoles.filter(r=>isOpen(r)&&r.aging<60).sort((a,b)=>b.aging-a.aging);
+  const agingBase =regRoles.filter(r=>isOpen(r)&&r.aging>=60&&r.aging<91).sort((a,b)=>b.aging-a.aging);
+  const riskBase  =regRoles.filter(r=>isOpen(r)&&r.aging>=91).sort((a,b)=>b.aging-a.aging);
+  const offerBase =regRoles.filter(isOffered).sort((a,b)=>b.aging-a.aging);
+  const startBase =regRoles.filter(isStarter).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
+  const declinedCnt=regRoles.filter(isDeclined).length;
+
+  // Apply per-section filters
+  const openR  =applySecFlt(openBase,'open');
+  const agingR =applySecFlt(agingBase,'aging');
+  const riskR  =applySecFlt(riskBase,'risk');
+  const offerR =applySecFlt(offerBase,'offer');
+  const startR =applySecFlt(startBase,'start');
+
+  // Summary cards — numbers from base (unfiltered) so cards always reflect reality
+  document.getElementById('sumGrid').innerHTML=`
+    <div class="sc" onclick="scrollToSec('secOpen')" title="Click to view Open Roles">
+      <div class="sc-n">${openBase.length}</div><div class="sc-l">Open Roles</div><div class="sc-s">${reg} · under 60d</div></div>
+    <div class="sc warn" onclick="scrollToSec('secAging')" title="Click to view Aging Roles">
+      <div class="sc-n">${agingBase.length}</div><div class="sc-l">Aging 60–90d</div><div class="sc-s">${reg} · approaching risk</div></div>
+    <div class="sc dang" onclick="scrollToSec('secRisk')" title="Click to view At-Risk roles">
+      <div class="sc-n">${riskBase.length}</div><div class="sc-l">At-Risk 91+ days</div><div class="sc-s">${reg} · action needed</div></div>
+    <div class="sc off" onclick="scrollToSec('secOffer')" title="Click to view In Offer">
+      <div class="sc-n">${offerBase.length}</div><div class="sc-l">In Offer</div><div class="sc-s">${reg} · pending acceptance</div></div>
+    <div class="sc good" onclick="scrollToSec('secStart')" title="Click to view New Starters">
+      <div class="sc-n">${startBase.length}</div><div class="sc-l">New Starters</div><div class="sc-s">${reg} · FY period</div></div>
+  `;
+
+  // Declined offers note — date-range filtered
+  const drLabel=(dateRange.from&&dateRange.to)
+    ?`${new Date(dateRange.from).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})} – ${new Date(dateRange.to).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}`
+    :'this period';
+  const decEl=document.getElementById('declinedNote');
+  if(decEl) decEl.textContent=declinedCnt?`${declinedCnt} offer${declinedCnt>1?'s':''} declined (${drLabel})`:'No declined offers in period';
+
+  // Section badge counts (filtered)
+  document.getElementById('bOpen').textContent=openR.length;
+  document.getElementById('bAging').textContent=agingR.length;
+  document.getElementById('bRisk').textContent=riskR.length;
+  document.getElementById('bOffer').textContent=offerR.length;
+  document.getElementById('bStart').textContent=startR.length;
+
+  // Per-section filter bars
+  const stdFields=[{key:'country',label:'All Locations'},{key:'dept',label:'All Departments'},{key:'rec',label:'All Recruiters'}];
+  buildSectionFilter('flt-open', 'open',  openBase,  [...stdFields,{key:'stage',label:'All Stages'}]);
+  buildSectionFilter('flt-aging','aging', agingBase, [...stdFields,{key:'stage',label:'All Stages'}]);
+  buildSectionFilter('flt-risk', 'risk',  riskBase,  stdFields);
+  buildSectionFilter('flt-offer','offer', offerBase, stdFields);
+  buildSectionFilter('flt-start','start', startBase, [{key:'country',label:'All Locations'},{key:'dept',label:'All Departments'},{key:'rec',label:'All Recruiters'}]);
+
+  // ── Country breakdown bar ────────────────────────────────────────────────────
+  const allOpenForReg=[...openBase,...agingBase,...riskBase];
+  const byLoc={};
+  allOpenForReg.forEach(r=>{const l=r.loc||'Unknown';byLoc[l]=(byLoc[l]||{open:0,risk:0});byLoc[l].open++;if(r.aging>=91)byLoc[l].risk++;});
+  const cbPills=Object.entries(byLoc).sort((a,b)=>b[1].open-a[1].open)
+    .map(([loc,{open,risk}])=>{
+      const cls=risk>0?'cb-pill has-risk':'cb-pill';
+      const tag=risk>0?` <span style="font-size:10px;color:var(--coral)">⚠ ${risk}</span>`:'';
+      return`<span class="${cls}"><strong>${open}</strong> ${loc}${tag}</span>`;
+    }).join('');
+  document.getElementById('countryBar').innerHTML=cbPills
+    ?`<span class="cb-label">Open roles by location</span>${cbPills}`:'';
+
+  // ── New Starters — split upcoming vs already started ─────────────────────────
+  const today=new Date(); today.setHours(0,0,0,0);
+  const upcomingR=startR.filter(r=>new Date(r.startDate)>=today).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
+  const recentR  =startR.filter(r=>new Date(r.startDate)<today) .sort((a,b)=>new Date(b.startDate)-new Date(a.startDate));
+  let tStartHTML='';
+  if(upcomingR.length){
+    tStartHTML+=`<tr class="sub-hdr"><td colspan="7">📅 Upcoming — confirm onboarding readiness</td></tr>`;
+    tStartHTML+=upcomingR.map(rowStart).join('');
+  }
+  if(recentR.length){
+    tStartHTML+=`<tr class="sub-hdr"><td colspan="7">✓ Recently started</td></tr>`;
+    tStartHTML+=recentR.map(rowStart).join('');
+  }
+  if(!tStartHTML) tStartHTML=emptyRow(7);
+
+  // ── Table rows ───────────────────────────────────────────────────────────────
+  document.getElementById('tOpen').innerHTML=openR.length?openR.map(rowOpen).join(''):emptyRow(9);
+  document.getElementById('tAging').innerHTML=agingR.length?agingR.map(rowOpen).join(''):emptyRow(9);
+  document.getElementById('tRisk').innerHTML=riskR.length?riskR.map(rowOpen).join(''):emptyRow(9);
+  document.getElementById('tOffer').innerHTML=offerR.length?offerR.map(rowOffer).join(''):emptyRow(8);
+  document.getElementById('tStart').innerHTML=tStartHTML;
+}
+
+// ── Rows ──────────────────────────────────────────────────────────────────────
+function stagePill(s){
+  const v=(s||'').toLowerCase();
+  if(v.includes('sourc')) return`<span class="sp sp-src">${s||'—'}</span>`;
+  if(v.includes('assess')||v.includes('ccat')) return`<span class="sp sp-ass">${s||'—'}</span>`;
+  if(v.includes('interview')||v.includes('screen')) return`<span class="sp sp-int">${s||'—'}</span>`;
+  if(v.includes('offer')) return`<span class="sp sp-off">${s||'—'}</span>`;
+  return`<span class="sp sp-oth">${s||'—'}</span>`;
+}
+function agingChip(d){
+  return`<span class="ac ${d>=91?'ac-r':d>=60?'ac-o':d>=30?'ac-a':'ac-g'}">${d}d</span>`;
+}
+function fmt(str){
+  if(!str) return '—';
+  try{return new Date(str).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});}
+  catch{return str;}
+}
+const v=x=>x||'—';
+
+function rowOpen(r){return`<tr>
+  <td><span class="req">${v(r.reqId)}</span></td><td class="rtitle">${v(r.title)}</td>
+  <td>${v(r.dept)}</td><td>${v(r.hm)}</td><td>${v(r.rec)}</td><td>${v(r.loc)}</td>
+  <td>${stagePill(r.stage)}</td><td>${agingChip(r.aging)}</td><td class="ttf">${getTTF(r)}</td></tr>`;}
+
+function rowOffer(r){return`<tr>
+  <td><span class="req">${v(r.reqId)}</span></td><td class="rtitle">${v(r.title)}</td>
+  <td>${v(r.dept)}</td><td>${v(r.hm)}</td><td>${v(r.rec)}</td><td>${v(r.loc)}</td>
+  <td class="dc">${fmt(r.offerDate)}</td><td>${agingChip(r.aging)}</td></tr>`;}
+
+function rowStart(r){
+  const fut=r.startDate&&new Date(r.startDate)>new Date();
+  return`<tr>
+  <td><span class="req">${v(r.reqId)}</span></td><td class="rtitle">${v(r.title)}</td>
+  <td>${v(r.dept)}</td><td>${v(r.hm)}</td><td>${v(r.rec)}</td><td>${v(r.loc)}</td>
+  <td class="dc"><span class="${fut?'dfut':''}">${fmt(r.startDate)}</span>${fut?'<span class="dtag">upcoming</span>':''}</td></tr>`;}
+
+function emptyRow(c){return`<tr class="erow"><td colspan="${c}">No roles in this category</td></tr>`;}
+
+function showLoad(msg){
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('mainWrap').style.display='none';
+  document.getElementById('loadWrap').style.display='flex';
+  document.getElementById('loadMsg').textContent=msg;
+}
+function showErr(m){const e=document.getElementById('errBar');e.textContent='⚠ '+m;e.style.display='block';}
+function hideErr(){document.getElementById('errBar').style.display='none';}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+(async()=>{
+  await msalInst.initialize();
+  try{
+    const resp=await msalInst.handleRedirectPromise();
+    if(resp) console.log('[EMEA Dashboard] Redirect auth complete, account:',resp.account?.username);
+  }catch(e){console.error('[EMEA Dashboard] Redirect error:',e);}
+  const acc=msalInst.getAllAccounts();
+  if(acc.length>0){setUser();showLoad('Loading...');await load();}
+  // else: login-wrap stays visible
+})();
+</script>
+</body>
+</html>
