@@ -13,7 +13,7 @@
 // Falls back to sessionStorage (TA dashboard uses that), then defaults to TA dash
 const TARGET = localStorage.getItem('sovos_login_return')
             || sessionStorage.getItem('ta_redirect_target')
-            || '/TA_Dashboard_Live.html';
+            || 'EMEA_APAC_Recruitment_Dashboard.html';
 
 function goToDashboard(){
   localStorage.removeItem('sovos_login_return');
