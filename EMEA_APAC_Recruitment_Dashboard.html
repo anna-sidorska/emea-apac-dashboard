@@ -912,7 +912,11 @@ function rowStart(r){
 function emptyRow(c){return`<tr class="erow"><td colspan="${c}">No roles in this category</td></tr>`;}
 
 // ── Recruiter Load ────────────────────────────────────────────────────────────
-const LOAD_EXCLUDE=['Zeynep','Sowmya'];
+// Only show these recruiters (first-name match)
+const LOAD_ALLOW=['Anna','Cassandra','Cassie','Adriana','Sarah','Rahat','Giselle',
+  'Alejandra','Ale','Helin','Emilia','Emi','Kathelline','Kate','Pratibha'];
+// Always pinned to the bottom regardless of avg aging
+const LOAD_PIN_BOTTOM=['Sarah','Anna','Cassandra','Cassie'];
 
 function renderRecruiterLoad(){
   const isOpen   =r=>!r.isClosed&&(r.status||'').toLowerCase()==='open';
@@ -921,7 +925,8 @@ function renderRecruiterLoad(){
   const recMap={};
   ALL_ROLES.forEach(r=>{
     if(!r.rec) return;
-    if(LOAD_EXCLUDE.some(e=>r.rec.toLowerCase().includes(e.toLowerCase()))) return;
+    const fn=r.rec.split(' ')[0];
+    if(!LOAD_ALLOW.some(a=>fn.toLowerCase()===a.toLowerCase())) return;
     if(!recMap[r.rec]) recMap[r.rec]={rec:r.rec,openCount:0,aging60:0,risk90:0,offer:0,agingSum:0,agingN:0};
     if(isOpen(r)){
       recMap[r.rec].openCount++;
@@ -935,12 +940,18 @@ function renderRecruiterLoad(){
     }
   });
 
+  const isPinned=name=>LOAD_PIN_BOTTOM.some(p=>name.split(' ')[0].toLowerCase()===p.toLowerCase());
   const rows=Object.values(recMap).map(x=>{
     const avgAging=x.agingN>0?Math.round(x.agingSum/x.agingN):0;
     const totalActive=x.openCount+x.offer;
     const health=avgAging>=70?'Critical':avgAging>=44?'At Risk':'Healthy';
     return{...x,avgAging,totalActive,health,sixtyPlus:x.aging60+x.risk90,ninetyPlus:x.risk90};
-  }).sort((a,b)=>b.avgAging-a.avgAging);
+  }).sort((a,b)=>{
+    const ap=isPinned(a.rec), bp=isPinned(b.rec);
+    if(ap&&!bp) return 1;
+    if(!ap&&bp) return -1;
+    return b.avgAging-a.avgAging;
+  });
 
   // Global summary cards
   const gOpen  =rows.reduce((s,r)=>s+r.openCount,0);
