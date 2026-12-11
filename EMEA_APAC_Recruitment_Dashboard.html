@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMEA & APAC Recruitment | Sovos</title>
+<title>Global Recruitment Dashboard | Sovos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="msal-browser.min.js"></script>
@@ -182,7 +182,7 @@ tbody tr:hover td{background:var(--g50);}
       </svg>
     </div>
     <div class="dvr"></div>
-    <div class="htitle">EMEA &amp; APAC Recruitment Dashboard</div>
+    <div class="htitle">Global Recruitment Dashboard</div>
   </div>
   <div class="hdr-r">
     <span class="lupdated" id="lupdated"></span>
@@ -196,13 +196,14 @@ tbody tr:hover td{background:var(--g50);}
 
 <div class="login-wrap" id="loginWrap">
   <div class="login-card">
+    <!-- Sovos wordmark -->
     <div style="margin-bottom:8px">
       <svg viewBox="0 0 130 38" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto" aria-label="Sovos">
         <text x="0" y="30" font-family="Outfit,Montserrat,Arial,sans-serif" font-weight="700" font-size="32" fill="#0A0E33" letter-spacing="-0.5">Sovos</text>
       </svg>
     </div>
     <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#0078D6;margin-bottom:28px">Talent Acquisition</div>
-    <h2 style="font-size:20px;color:#0A0E33;margin-bottom:10px;font-family:'Outfit',Montserrat,Arial,sans-serif">EMEA &amp; APAC Recruitment</h2>
+    <h2 style="font-size:20px;color:#0A0E33;margin-bottom:10px;font-family:'Outfit',Montserrat,Arial,sans-serif">Global Recruitment Dashboard</h2>
     <p>Sign in with your Sovos account to view live recruitment data from SharePoint.</p>
     <button class="btn-si" onclick="signIn()">
       <svg width="20" height="20" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/>
@@ -225,10 +226,30 @@ tbody tr:hover td{background:var(--g50);}
   <div class="dsrc" id="dsrc"></div>
   <div class="sum-grid" id="sumGrid"></div>
   <div class="tabs">
-    <button class="tab on" id="tabEMEA" onclick="sw('EMEA')">🌍 EMEA <span class="tcnt" id="cEMEA">0</span></button>
-    <button class="tab"    id="tabAPAC" onclick="sw('APAC')">🌏 APAC <span class="tcnt" id="cAPAC">0</span></button>
+    <button class="tab on" id="tabEMEA"  onclick="sw('EMEA')">🌍 EMEA <span class="tcnt" id="cEMEA">0</span></button>
+    <button class="tab"    id="tabAPAC"  onclick="sw('APAC')">🌏 APAC <span class="tcnt" id="cAPAC">0</span></button>
+    <button class="tab"    id="tabLATAM" onclick="sw('LATAM')">🌎 LATAM <span class="tcnt" id="cLATAM">0</span></button>
+    <button class="tab"    id="tabUS"    onclick="sw('US')">🇺🇸 US <span class="tcnt" id="cUS">0</span></button>
+    <button class="tab"    id="tabLOAD"  onclick="sw('LOAD')">⚖️ Recruiter Load</button>
   </div>
 
+  <!-- ── Recruiter Load tab ───────────────────────────────────────────────────── -->
+  <div id="secLoad" style="display:none;">
+    <div class="sum-grid" id="loadSummaryGrid" style="margin-bottom:24px;"></div>
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title"><div class="sec-icon si-b">⚖️</div>Recruiter Load — All Regions</div>
+        <span class="sec-note" id="loadNote"></span>
+      </div>
+      <div class="twrap"><table>
+        <thead><tr><th>Recruiter</th><th>Regions</th><th>Open &lt;60d</th><th>Aging 60–90d</th><th>At-Risk 91+d</th><th>In Offer</th><th>Total Active</th><th>New Starters FY</th></tr></thead>
+        <tbody id="tLoad"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ── Region view (EMEA / APAC / LATAM / US) ──────────────────────────────── -->
+  <div id="regionView">
   <div class="country-bar" id="countryBar"></div>
 
   <div class="sec" id="secOpen">
@@ -298,6 +319,7 @@ tbody tr:hover td{background:var(--g50);}
       <tbody id="tStart"></tbody>
     </table></div>
   </div>
+  </div><!-- end regionView -->
 </div>
 
 <script>
@@ -310,23 +332,41 @@ const SP_PATH   = '/sites/GlobalTalentAcquisition';
 const OPEN_LIST   = 'Current Open Roles';
 const CLOSED_LIST = 'Closed Reqs  Archive'; // double space from SharePoint URL
 
-const EMEA_JCR = ['EUR','TRY'];
-const APAC_JCR = ['APAC'];
+// Job Code Region values that belong to each region
+const EMEA_JCR  = ['EUR','TRY'];
+const APAC_JCR  = ['APAC'];
+const LATAM_JCR = ['LAM','LATAM','ARG','MEX','BRA','COL','CHL','PER','URY','PRY','BOL','ECU'];
+const US_JCR    = ['US','USA','NAM','NA'];
 
+// Location keyword fallbacks (used only when JCR is absent/unrecognised)
 const EMEA_LOC=['uk','united kingdom','england','spain','barcelona','madrid','portugal',
   'lisbon','france','paris','netherlands','amsterdam','sweden','stockholm','italy',
   'milan','rome','ireland','dublin','turkey','istanbul','ankara','germany','berlin',
   'frankfurt','munich','romania','bucharest','ukraine','kyiv','kiev'];
 const APAC_LOC=['india','navi mumbai','mumbai','pune','bangalore','bengaluru','hyderabad',
   'chennai','delhi','gurgaon','noida','malaysia','kuala lumpur','singapore'];
+const LATAM_LOC=['argentina','buenos aires','córdoba','cordoba','rosario','mendoza',
+  'mexico','méxico','mexico city','ciudad de mexico','monterrey','guadalajara',
+  'brazil','brasil','são paulo','sao paulo','rio de janeiro','curitiba','brasilia',
+  'colombia','bogota','bogotá','medellin','medellín','chile','santiago',
+  'peru','lima','ecuador','quito','costa rica','panama','dominican republic'];
+const US_LOC=['united states',' usa ','new york','boston','chicago','atlanta','dallas',
+  'houston','denver','seattle','san francisco','los angeles','washington dc',
+  'miami','austin','philadelphia','phoenix','portland','minneapolis','nashville',
+  'charlotte','raleigh','salt lake city','tampa','orlando','new jersey',
+  'massachusetts','california','texas','florida','georgia','illinois','ohio'];
 
 function detectRegion(loc,jcr){
   const j=(jcr||'').trim().toUpperCase();
-  if(EMEA_JCR.includes(j)) return 'EMEA';
-  if(APAC_JCR.includes(j)) return 'APAC';
+  if(EMEA_JCR.includes(j))  return 'EMEA';
+  if(APAC_JCR.includes(j))  return 'APAC';
+  if(LATAM_JCR.includes(j)) return 'LATAM';
+  if(US_JCR.includes(j))    return 'US';
   const s=(loc||'').toLowerCase();
-  if(EMEA_LOC.some(k=>s.includes(k))) return 'EMEA';
-  if(APAC_LOC.some(k=>s.includes(k))) return 'APAC';
+  if(EMEA_LOC.some(k=>s.includes(k)))  return 'EMEA';
+  if(APAC_LOC.some(k=>s.includes(k)))  return 'APAC';
+  if(LATAM_LOC.some(k=>s.includes(k))) return 'LATAM';
+  if(US_LOC.some(k=>s.includes(k)))    return 'US';
   return null;
 }
 
@@ -342,6 +382,7 @@ async function getToken(){
   if(!acc.length) throw new Error('Not signed in');
   try{return (await msalInst.acquireTokenSilent({scopes:SCOPES,account:acc[0]})).accessToken;}
   catch{
+    // Silent failed — redirect to get a fresh token; page will reload and re-init
     await msalInst.acquireTokenRedirect({scopes:SCOPES,account:acc[0],redirectStartPage:window.location.href});
     return null;
   }
@@ -349,9 +390,12 @@ async function getToken(){
 
 async function signIn(){
   try{
+    // Clear any stale MSAL interaction state from previous attempts
     Object.keys(sessionStorage).filter(k=>k.includes('interaction')||k.includes('.request')).forEach(k=>sessionStorage.removeItem(k));
+    // Tell index.html redirect handler which dashboard to return to (localStorage survives the redirect)
     localStorage.setItem('sovos_login_return', '/EMEA_APAC_Recruitment_Dashboard.html');
     await msalInst.loginRedirect({scopes:SCOPES});
+    // Page redirects to Microsoft login; on return index.html picks it up and routes back here
   }catch(e){alert('Sign-in failed: '+(e.message||e));}
 }
 
@@ -380,6 +424,7 @@ async function getAllItems(tok,siteId,listId){
   return items;
 }
 
+// Fetch column schema: returns map of { displayName → internalName }
 async function getColumnMap(tok,siteId,listId){
   const data=await gGet(tok,`/sites/${siteId}/lists/${listId}/columns?$select=name,displayName&$top=200`);
   const map={};
@@ -387,29 +432,40 @@ async function getColumnMap(tok,siteId,listId){
   return map;
 }
 
+// ── Hiring Manager ID resolver ────────────────────────────────────────────────
+// HiringManager is stored as a numeric SP lookup ID — resolve via User Information List
 async function resolveHMIds(tok, siteId, rawItems){
+  // Collect unique non-empty IDs from all items
   const ids=[...new Set(
     rawItems.map(item=>(item.fields||{})['HiringManagerLookupId']).filter(Boolean)
   )];
   if(!ids.length) return {};
+
   console.log('[EMEA] Resolving',ids.length,'HM IDs:',ids);
   const map={};
+
+  // Query SP User Information List (hidden list — stores all site users by SP numeric ID)
   const results=await Promise.allSettled(
     ids.map(id=>
       gGet(tok,`/sites/${siteId}/lists/User%20Information%20List/items/${id}?expand=fields($select=Title,EMail,Name)`)
     )
   );
+
   results.forEach((res,i)=>{
     if(res.status==='fulfilled'){
       const f=res.value?.fields||{};
+      // Title = display name, EMail = email, Name = login name
       const name=f['Title']||f['EMail']||'';
       if(name) map[String(ids[i])]=name;
     }
   });
+
   console.log('[EMEA] HM map resolved:',map);
   return map;
 }
 
+// ── Field reader ──────────────────────────────────────────────────────────────
+// Extracts display value from any SharePoint field type (person/lookup/text/date)
 function readVal(v){
   if(v===undefined||v===null||v==='') return '';
   if(typeof v==='object'){
@@ -419,12 +475,17 @@ function readVal(v){
   return String(v);
 }
 
+// Read a field by display name using the column map
 function getField(fields,colMap,displayName){
   const iname=colMap[displayName];
   if(!iname) return '';
   return readVal(fields[iname]);
 }
 
+// ── Parse items ───────────────────────────────────────────────────────────────
+// colMap: displayName→internalName from getColumnMap()
+// isClosed: true for items from the Closed Reqs list (no Status field — all are filled)
+// hmMap: { spUserId → displayName } resolved via resolveHMIds()
 function parseItem(item,colMap,isClosed,hmMap={}){
   const f=item.fields||{};
   const get=dn=>getField(f,colMap,dn);
@@ -440,8 +501,11 @@ function parseItem(item,colMap,isClosed,hmMap={}){
     console.log('[EMEA] Location2:',f['Location2']);
   }
 
+  // Title is SharePoint's primary column — always 'Title' in Graph API regardless of display name
+  // In this list, the Title column has been renamed to "Req ID" in the UI, but Graph still returns 'Title'
   const reqId = String(f['Title']||'');
   const aging  = parseInt(get('Aging'))||0;
+  // Closed list has no Status column — treat all as "filled"
   const status = isClosed ? 'filled' : (get('Status')||'');
 
   return{
@@ -510,6 +574,7 @@ function getTTF(r){
   return (TTF._all||60)+'d avg';
 }
 
+// New Starters: from closed list, start date within selected FY date range
 function isStarter(r){
   if(!r.isClosed||!r.startDate) return false;
   const d=new Date(r.startDate);
@@ -526,7 +591,7 @@ async function load(){
     parseItem._logged=false;
     showLoad('Authenticating...');
     const tok=await getToken();
-    if(!tok) return;
+    if(!tok) return; // redirect in progress
 
     showLoad('Getting site info...');
     const site=await gGet(tok,'/sites/'+SP_HOST+':'+SP_PATH);
@@ -545,6 +610,7 @@ async function load(){
       ||(norm(l.displayName).includes('closed')&&norm(l.displayName).includes('archive')));
     if(!closedList) console.warn('[EMEA] Closed list not found — New Starters will be empty');
 
+    // ── Get exact field names from column schema ──
     showLoad('Reading column schema...');
     const openColMap  = await getColumnMap(tok,siteId,openList.id);
     const closedColMap= closedList?await getColumnMap(tok,siteId,closedList.id):{};
@@ -560,6 +626,7 @@ async function load(){
       closedItems=await getAllItems(tok,siteId,closedList.id);
     }
 
+    // Resolve HiringManager numeric IDs → display names via SP User Information List
     showLoad('Resolving hiring managers...');
     const hmMap=await resolveHMIds(tok,siteId,[...openItems,...closedItems]);
 
@@ -593,15 +660,30 @@ function renderAll(){
   const inRegion=reg=>r=>detectRegion(r.loc,r.jcr)===reg;
   document.getElementById('cEMEA').textContent=ALL_ROLES.filter(r=>inRegion('EMEA')(r)&&isOpen(r)).length;
   document.getElementById('cAPAC').textContent=ALL_ROLES.filter(r=>inRegion('APAC')(r)&&isOpen(r)).length;
-  renderRegion(curRegion);
+  document.getElementById('cLATAM').textContent=ALL_ROLES.filter(r=>inRegion('LATAM')(r)&&isOpen(r)).length;
+  document.getElementById('cUS').textContent=ALL_ROLES.filter(r=>inRegion('US')(r)&&isOpen(r)).length;
+  if(curRegion==='LOAD') renderRecruiterLoad();
+  else renderRegion(curRegion);
 }
 
 function sw(r){
   curRegion=r;
   secFlt=blankSecFlt();
-  document.getElementById('tabEMEA').classList.toggle('on',r==='EMEA');
-  document.getElementById('tabAPAC').classList.toggle('on',r==='APAC');
-  renderRegion(r);
+  ['EMEA','APAC','LATAM','US','LOAD'].forEach(id=>{
+    const el=document.getElementById('tab'+id);
+    if(el) el.classList.toggle('on',r===id);
+  });
+  if(r==='LOAD'){
+    document.getElementById('regionView').style.display='none';
+    document.getElementById('sumGrid').style.display='none';
+    document.getElementById('secLoad').style.display='block';
+    renderRecruiterLoad();
+  } else {
+    document.getElementById('regionView').style.display='block';
+    document.getElementById('sumGrid').style.display='grid';
+    document.getElementById('secLoad').style.display='none';
+    renderRegion(r);
+  }
 }
 
 // ── Per-section filters ───────────────────────────────────────────────────────
@@ -618,6 +700,7 @@ function buildSectionFilter(containerId, secKey, rows, fields){
   const sels=fields.map(({key,label})=>{
     const vals=uniq(rows.map(r=>r[key]));
     if(!vals.length) return '';
+    // Department: custom multi-select checkbox dropdown
     if(key==='dept'){
       const btnLabel=deptSel.length===0?'All Departments':deptSel.length===1?deptSel[0]:`${deptSel.length} departments`;
       const cls=deptSel.length?'active':'';
@@ -635,6 +718,7 @@ function buildSectionFilter(containerId, secKey, rows, fields){
         <div class="ms-panel" id="${panelId}" style="display:none">${items}</div>
       </div>`;
     }
+    // Other fields: regular single-select
     const opts=vals.map(v=>`<option value="${v.replace(/"/g,'&quot;')}"${flt[key]===v?' selected':''}>${v}</option>`).join('');
     const cls=flt[key]?'active':'';
     return`<select class="sf-sel ${cls}" onchange="setSF('${secKey}','${key}',this.value)"><option value="">${label}</option>${opts}</select>`;
@@ -644,6 +728,7 @@ function buildSectionFilter(containerId, secKey, rows, fields){
   el.innerHTML=sels+clr;
 }
 
+// Open multi-select panel (close others first)
 function openMs(e, panelId){
   e.stopPropagation();
   document.querySelectorAll('.ms-panel').forEach(p=>{if(p.id!==panelId) p.style.display='none';});
@@ -651,6 +736,7 @@ function openMs(e, panelId){
   if(p) p.style.display=p.style.display==='none'?'block':'none';
 }
 
+// Toggle a department in multi-select
 function toggleDept(secKey, val, itemEl){
   const flt=secFlt[secKey];
   if(!Array.isArray(flt.dept)) flt.dept=[];
@@ -677,6 +763,7 @@ function applySecFlt(rows,secKey){
   );
 }
 
+// Close all multi-select panels when clicking outside
 document.addEventListener('click',()=>{
   document.querySelectorAll('.ms-panel').forEach(p=>p.style.display='none');
 });
@@ -690,6 +777,7 @@ function renderRegion(reg){
   const regRoles=ALL_ROLES.filter(r=>detectRegion(r.loc,r.jcr)===reg);
   const isOpen   =r=>!r.isClosed&&(r.status||'').toLowerCase()==='open';
   const isOffered=r=>!r.isClosed&&(r.status||'').toLowerCase()==='offered';
+  // Declined: status contains 'declined'/'withdrawn', filtered by offerDate within the FY date range
   const drFrom=dateRange.from?new Date(dateRange.from):null;
   const drTo  =dateRange.to  ?new Date(dateRange.to)  :null;
   const inDR=d=>{if(!d) return true; const dt=new Date(d); return (!drFrom||dt>=drFrom)&&(!drTo||dt<=drTo);};
@@ -698,6 +786,7 @@ function renderRegion(reg){
     return (s.includes('declined')||s.includes('withdrawn'))&&inDR(r.offerDate||r.openDate);
   };
 
+  // Base pools — live for open/aging/risk/offer; date-ranged for starters & declined
   const openBase  =regRoles.filter(r=>isOpen(r)&&r.aging<60).sort((a,b)=>b.aging-a.aging);
   const agingBase =regRoles.filter(r=>isOpen(r)&&r.aging>=60&&r.aging<91).sort((a,b)=>b.aging-a.aging);
   const riskBase  =regRoles.filter(r=>isOpen(r)&&r.aging>=91).sort((a,b)=>b.aging-a.aging);
@@ -705,12 +794,14 @@ function renderRegion(reg){
   const startBase =regRoles.filter(isStarter).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
   const declinedCnt=regRoles.filter(isDeclined).length;
 
+  // Apply per-section filters
   const openR  =applySecFlt(openBase,'open');
   const agingR =applySecFlt(agingBase,'aging');
   const riskR  =applySecFlt(riskBase,'risk');
   const offerR =applySecFlt(offerBase,'offer');
   const startR =applySecFlt(startBase,'start');
 
+  // Summary cards — numbers from base (unfiltered) so cards always reflect reality
   document.getElementById('sumGrid').innerHTML=`
     <div class="sc" onclick="scrollToSec('secOpen')" title="Click to view Open Roles">
       <div class="sc-n">${openBase.length}</div><div class="sc-l">Open Roles</div><div class="sc-s">${reg} · under 60d</div></div>
@@ -724,18 +815,21 @@ function renderRegion(reg){
       <div class="sc-n">${startBase.length}</div><div class="sc-l">New Starters</div><div class="sc-s">${reg} · FY period</div></div>
   `;
 
+  // Declined offers note — date-range filtered
   const drLabel=(dateRange.from&&dateRange.to)
     ?`${new Date(dateRange.from).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})} – ${new Date(dateRange.to).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}`
     :'this period';
   const decEl=document.getElementById('declinedNote');
   if(decEl) decEl.textContent=declinedCnt?`${declinedCnt} offer${declinedCnt>1?'s':''} declined (${drLabel})`:'No declined offers in period';
 
+  // Section badge counts (filtered)
   document.getElementById('bOpen').textContent=openR.length;
   document.getElementById('bAging').textContent=agingR.length;
   document.getElementById('bRisk').textContent=riskR.length;
   document.getElementById('bOffer').textContent=offerR.length;
   document.getElementById('bStart').textContent=startR.length;
 
+  // Per-section filter bars
   const stdFields=[{key:'loc',label:'All Locations'},{key:'dept',label:'All Departments'},{key:'rec',label:'All Recruiters'}];
   buildSectionFilter('flt-open', 'open',  openBase,  [...stdFields,{key:'stage',label:'All Stages'}]);
   buildSectionFilter('flt-aging','aging', agingBase, [...stdFields,{key:'stage',label:'All Stages'}]);
@@ -743,6 +837,7 @@ function renderRegion(reg){
   buildSectionFilter('flt-offer','offer', offerBase, stdFields);
   buildSectionFilter('flt-start','start', startBase, [{key:'loc',label:'All Locations'},{key:'dept',label:'All Departments'},{key:'rec',label:'All Recruiters'}]);
 
+  // ── Country breakdown bar ────────────────────────────────────────────────────
   const allOpenForReg=[...openBase,...agingBase,...riskBase];
   const byLoc={};
   allOpenForReg.forEach(r=>{const l=r.loc||'Unknown';byLoc[l]=(byLoc[l]||{open:0,risk:0});byLoc[l].open++;if(r.aging>=91)byLoc[l].risk++;});
@@ -755,6 +850,7 @@ function renderRegion(reg){
   document.getElementById('countryBar').innerHTML=cbPills
     ?`<span class="cb-label">Open roles by location</span>${cbPills}`:'';
 
+  // ── New Starters — split upcoming vs already started ─────────────────────────
   const today=new Date(); today.setHours(0,0,0,0);
   const upcomingR=startR.filter(r=>new Date(r.startDate)>=today).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
   const recentR  =startR.filter(r=>new Date(r.startDate)<today) .sort((a,b)=>new Date(b.startDate)-new Date(a.startDate));
@@ -769,6 +865,7 @@ function renderRegion(reg){
   }
   if(!tStartHTML) tStartHTML=emptyRow(7);
 
+  // ── Table rows ───────────────────────────────────────────────────────────────
   document.getElementById('tOpen').innerHTML=openR.length?openR.map(rowOpen).join(''):emptyRow(9);
   document.getElementById('tAging').innerHTML=agingR.length?agingR.map(rowOpen).join(''):emptyRow(9);
   document.getElementById('tRisk').innerHTML=riskR.length?riskR.map(rowOpen).join(''):emptyRow(9);
@@ -814,6 +911,61 @@ function rowStart(r){
 
 function emptyRow(c){return`<tr class="erow"><td colspan="${c}">No roles in this category</td></tr>`;}
 
+// ── Recruiter Load ────────────────────────────────────────────────────────────
+function renderRecruiterLoad(){
+  const isOpen   =r=>!r.isClosed&&(r.status||'').toLowerCase()==='open';
+  const isOffered=r=>!r.isClosed&&(r.status||'').toLowerCase()==='offered';
+
+  const recMap={};
+  ALL_ROLES.forEach(r=>{
+    if(!r.rec) return;
+    if(!recMap[r.rec]) recMap[r.rec]={rec:r.rec,regions:new Set(),open:0,aging:0,risk:0,offer:0,starters:0};
+    const reg=detectRegion(r.loc,r.jcr)||'Other';
+    recMap[r.rec].regions.add(reg);
+    if(isOpen(r)){
+      if(r.aging>=91)      recMap[r.rec].risk++;
+      else if(r.aging>=60) recMap[r.rec].aging++;
+      else                 recMap[r.rec].open++;
+    }
+    if(isOffered(r)) recMap[r.rec].offer++;
+    if(isStarter(r)) recMap[r.rec].starters++;
+  });
+
+  const rows=Object.values(recMap).map(x=>({
+    ...x,
+    regionStr:[...x.regions].sort().join(', '),
+    total:x.open+x.aging+x.risk+x.offer
+  })).sort((a,b)=>b.total-a.total);
+
+  // Global summary cards
+  const gOpen   =rows.reduce((s,r)=>s+r.open,0);
+  const gAging  =rows.reduce((s,r)=>s+r.aging,0);
+  const gRisk   =rows.reduce((s,r)=>s+r.risk,0);
+  const gOffer  =rows.reduce((s,r)=>s+r.offer,0);
+  const gStarters=rows.reduce((s,r)=>s+r.starters,0);
+  document.getElementById('loadSummaryGrid').innerHTML=`
+    <div class="sc"><div class="sc-n">${gOpen+gAging+gRisk}</div><div class="sc-l">Total Open</div><div class="sc-s">All regions combined</div></div>
+    <div class="sc warn"><div class="sc-n">${gAging}</div><div class="sc-l">Aging 60–90d</div><div class="sc-s">Global · approaching risk</div></div>
+    <div class="sc dang"><div class="sc-n">${gRisk}</div><div class="sc-l">At-Risk 91+d</div><div class="sc-s">Global · action needed</div></div>
+    <div class="sc off"><div class="sc-n">${gOffer}</div><div class="sc-l">In Offer</div><div class="sc-s">Global · pending acceptance</div></div>
+    <div class="sc good"><div class="sc-n">${gStarters}</div><div class="sc-l">New Starters FY</div><div class="sc-s">Global · FY period</div></div>
+  `;
+
+  document.getElementById('loadNote').textContent=`${rows.length} recruiters · ${gOpen+gAging+gRisk+gOffer} active reqs`;
+
+  const tbody=rows.map(r=>`<tr>
+    <td class="rtitle">${r.rec}</td>
+    <td style="font-size:12px;color:var(--g600)">${r.regionStr||'—'}</td>
+    <td><span class="ac ${r.open>0?'ac-g':'ac-g'}">${r.open}</span></td>
+    <td><span class="ac ${r.aging>0?'ac-o':'ac-g'}">${r.aging}</span></td>
+    <td><span class="ac ${r.risk>0?'ac-r':'ac-g'}">${r.risk}</span></td>
+    <td><span class="ac ${r.offer>0?'ac-a':'ac-g'}">${r.offer}</span></td>
+    <td><strong style="font-size:15px;color:var(--navy)">${r.total}</strong></td>
+    <td><span class="ac ac-g">${r.starters}</span></td>
+  </tr>`).join('')||`<tr class="erow"><td colspan="8">No data</td></tr>`;
+  document.getElementById('tLoad').innerHTML=tbody;
+}
+
 function showLoad(msg){
   document.getElementById('loginWrap').style.display='none';
   document.getElementById('mainWrap').style.display='none';
@@ -832,6 +984,7 @@ function hideErr(){document.getElementById('errBar').style.display='none';}
   }catch(e){console.error('[EMEA Dashboard] Redirect error:',e);}
   const acc=msalInst.getAllAccounts();
   if(acc.length>0){setUser();showLoad('Loading...');await load();}
+  // else: login-wrap stays visible
 })();
 </script>
 </body>
