@@ -226,11 +226,11 @@ tbody tr:hover td{background:var(--g50);}
   <div class="dsrc" id="dsrc"></div>
   <div class="sum-grid" id="sumGrid"></div>
   <div class="tabs">
-    <button class="tab on" id="tabEMEA"  onclick="sw('EMEA')">🌍 EMEA <span class="tcnt" id="cEMEA">0</span></button>
+    <button class="tab on" id="tabLOAD"  onclick="sw('LOAD')">⚖️ Recruiter Load</button>
+    <button class="tab"    id="tabEMEA"  onclick="sw('EMEA')">🌍 EMEA <span class="tcnt" id="cEMEA">0</span></button>
     <button class="tab"    id="tabAPAC"  onclick="sw('APAC')">🌏 APAC <span class="tcnt" id="cAPAC">0</span></button>
     <button class="tab"    id="tabLATAM" onclick="sw('LATAM')">🌎 LATAM <span class="tcnt" id="cLATAM">0</span></button>
     <button class="tab"    id="tabUS"    onclick="sw('US')">🇺🇸 US <span class="tcnt" id="cUS">0</span></button>
-    <button class="tab"    id="tabLOAD"  onclick="sw('LOAD')">⚖️ Recruiter Load</button>
   </div>
 
   <!-- ── Recruiter Load tab ───────────────────────────────────────────────────── -->
@@ -528,7 +528,7 @@ function parseItem(item,colMap,isClosed,hmMap={}){
 }
 
 // ── Data state ────────────────────────────────────────────────────────────────
-let ALL_ROLES=[], TTF={}, curRegion='EMEA';
+let ALL_ROLES=[], TTF={}, curRegion='LOAD';
 
 function blankSecFlt(){
   return{
@@ -662,8 +662,12 @@ function renderAll(){
   document.getElementById('cAPAC').textContent=ALL_ROLES.filter(r=>inRegion('APAC')(r)&&isOpen(r)).length;
   document.getElementById('cLATAM').textContent=ALL_ROLES.filter(r=>inRegion('LATAM')(r)&&isOpen(r)).length;
   document.getElementById('cUS').textContent=ALL_ROLES.filter(r=>inRegion('US')(r)&&isOpen(r)).length;
-  if(curRegion==='LOAD') renderRecruiterLoad();
-  else renderRegion(curRegion);
+  if(curRegion==='LOAD'||!curRegion){
+    document.getElementById('regionView').style.display='none';
+    document.getElementById('sumGrid').style.display='none';
+    document.getElementById('secLoad').style.display='block';
+    renderRecruiterLoad();
+  } else renderRegion(curRegion);
 }
 
 function sw(r){
@@ -985,18 +989,69 @@ function renderRecruiterLoad(){
     return`<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid ${color};color:${color};font-size:12px;font-weight:700">${n}</span>`;
   }
 
+  // Build per-recruiter role list (open + offered, not closed)
+  const recRoles={};
+  ALL_ROLES.forEach(r=>{
+    if(!r.rec||r.isClosed) return;
+    const fn=r.rec.split(' ')[0];
+    if(!LOAD_ALLOW.some(a=>fn.toLowerCase()===a.toLowerCase())) return;
+    if(!(isOpen(r)||isOffered(r))) return;
+    if(!recRoles[r.rec]) recRoles[r.rec]=[];
+    recRoles[r.rec].push(r);
+  });
+
   const firstName=s=>s.split(' ')[0];
-  const tbody=rows.map(r=>`<tr style="border-left:4px solid ${borderColor(r.health)}">
-    <td class="rtitle" style="border-left:4px solid ${borderColor(r.health)};padding-left:14px">${firstName(r.rec)}</td>
-    <td style="font-size:14px;color:var(--navy2);font-weight:600">${r.openCount}</td>
-    <td style="font-size:14px;color:var(--navy2);font-weight:600">${r.offer}</td>
-    <td style="font-size:14px;font-weight:700;color:var(--navy)">${r.totalActive}</td>
-    <td style="font-size:14px;font-weight:700;color:${agingColor(r.health)}">${r.avgAging}d</td>
-    <td>${healthPill(r.health)}</td>
-    <td>${countBadge(r.sixtyPlus,'var(--amber)')}</td>
-    <td>${countBadge(r.ninetyPlus,'var(--coral)')}</td>
-  </tr>`).join('')||`<tr class="erow"><td colspan="8">No data</td></tr>`;
+  const tbody=rows.map(r=>{
+    const rid='rl-'+r.rec.replace(/\s+/g,'_');
+    const roles=(recRoles[r.rec]||[]).sort((a,b)=>b.aging-a.aging);
+    const roleRows=roles.length?roles.map(ro=>`
+      <tr style="background:#F8FAFC">
+        <td style="padding:8px 16px"><span class="req">${ro.reqId||'—'}</span></td>
+        <td style="padding:8px 16px;font-size:12px;color:var(--navy)">${ro.title||'—'}</td>
+        <td style="padding:8px 16px;font-size:12px;color:var(--g600)">${fmt(ro.openDate)}</td>
+        <td style="padding:8px 16px">${agingChip(ro.aging)}</td>
+        <td style="padding:8px 16px">${stagePill(ro.stage)}</td>
+        <td style="padding:8px 16px;font-size:12px;color:var(--g600)">${ro.loc||'—'}</td>
+      </tr>`).join('')
+      :`<tr><td colspan="6" style="padding:10px 16px;color:var(--g400);font-size:12px">No active roles</td></tr>`;
+    const detailRow=`<tr id="${rid}" style="display:none">
+      <td colspan="8" style="padding:0;border-bottom:2px solid var(--navy3)">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="background:var(--navy)">
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Req #</th>
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Job Title</th>
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Open Date</th>
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Days Open</th>
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Stage</th>
+            <th style="padding:7px 16px;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left">Location</th>
+          </tr></thead>
+          <tbody>${roleRows}</tbody>
+        </table>
+      </td>
+    </tr>`;
+    return`<tr style="cursor:pointer" onclick="toggleRecLoad('${rid}',this)" title="Click to see roles">
+      <td class="rtitle" style="border-left:4px solid ${borderColor(r.health)};padding-left:14px">
+        ${firstName(r.rec)} <span style="font-size:11px;color:var(--g400);margin-left:4px">▸</span>
+      </td>
+      <td style="font-size:14px;color:var(--navy2);font-weight:600">${r.openCount}</td>
+      <td style="font-size:14px;color:var(--navy2);font-weight:600">${r.offer}</td>
+      <td style="font-size:14px;font-weight:700;color:var(--navy)">${r.totalActive}</td>
+      <td style="font-size:14px;font-weight:700;color:${agingColor(r.health)}">${r.avgAging}d</td>
+      <td>${healthPill(r.health)}</td>
+      <td>${countBadge(r.sixtyPlus,'var(--amber)')}</td>
+      <td>${countBadge(r.ninetyPlus,'var(--coral)')}</td>
+    </tr>${detailRow}`;
+  }).join('')||`<tr class="erow"><td colspan="8">No data</td></tr>`;
   document.getElementById('tLoad').innerHTML=tbody;
+}
+
+function toggleRecLoad(rid, row){
+  const el=document.getElementById(rid);
+  if(!el) return;
+  const open=el.style.display!=='none'&&el.style.display!=='';
+  el.style.display=open?'none':'table-row';
+  const arrow=row.querySelector('span[style*="color:var(--g400)"]');
+  if(arrow) arrow.textContent=open?' ▸':' ▾';
 }
 
 function showLoad(msg){
